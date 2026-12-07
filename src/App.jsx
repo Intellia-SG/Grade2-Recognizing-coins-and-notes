@@ -65,6 +65,13 @@ export default function App() {
     setPhaseIndex(idx => Math.min(idx + 1, PHASES.length - 1));
   }, []);
 
+  const handlePhaseSelect = useCallback((targetPhaseIndex) => {
+    if (targetPhaseIndex === phaseIndex) return;
+    sounds.click();
+    stopNarration();
+    setPhaseIndex(targetPhaseIndex);
+  }, [phaseIndex]);
+
   const handlePlayComplete = useCallback((data) => {
     setSessionData(data);
     nextPhase();
@@ -106,10 +113,16 @@ export default function App() {
               const completed = phaseIndex > stepNum;
               return (
                 <div key={label} style={{ display: 'flex', alignItems: 'center' }}>
-                  <div className={`journey-step-indicator ${active ? 'active' : ''} ${completed ? 'completed' : ''}`}>
+                  <button
+                    type="button"
+                    onClick={() => handlePhaseSelect(stepNum)}
+                    className={`journey-step-indicator ${active ? 'active' : ''} ${completed ? 'completed' : ''}`}
+                    aria-current={active ? 'step' : undefined}
+                    title={`Go to ${label}`}
+                  >
                     <span>{completed ? '✓' : stepNum}</span>
                     <span>{label}</span>
-                  </div>
+                  </button>
                   {idx < 4 && <span className="journey-divider">/</span>}
                 </div>
               );

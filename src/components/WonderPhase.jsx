@@ -29,43 +29,33 @@ const WONDER_QUESTIONS = [
   },
 ];
 
+const STATIC_PARTICLES = Array.from({ length: 16 }, (_, i) => ({
+  id: i,
+  emoji: WONDER_QUESTIONS[0].bgEmojis[i % WONDER_QUESTIONS[0].bgEmojis.length],
+  x: ((i * 23 + 7) % 92) + 4,
+  y: ((i * 37 + 11) % 88) + 6,
+  size: 1.4 + (i % 3) * 0.4,
+}));
+
 export default function WonderPhase({ onComplete, audioEnabled }) {
-  const [wonder] = useState(() => WONDER_QUESTIONS[Math.floor(Math.random() * WONDER_QUESTIONS.length)]);
-  const [stage, setStage] = useState(0);
-  const [particles, setParticles] = useState([]);
+  const wonder = WONDER_QUESTIONS[0];
   const narrationRef = useRef(null);
   // Guard ref — prevents onComplete from firing more than once
   const calledRef = useRef(false);
 
   useEffect(() => {
     calledRef.current = false;
-    const p = Array.from({ length: 20 }, (_, i) => ({
-      id: i,
-      emoji: wonder.bgEmojis[i % wonder.bgEmojis.length],
-      x: Math.random() * 100,
-      y: Math.random() * 100,
-      delay: Math.random() * 5,
-      duration: 8 + Math.random() * 12,
-      size: 1.2 + Math.random() * 1.5,
-    }));
-    setParticles(p);
-  }, [wonder]);
-
-  useEffect(() => {
-    const t1 = setTimeout(() => setStage(1), 300);
-    const t2 = setTimeout(() => setStage(2), 1200);
-    return () => { clearTimeout(t1); clearTimeout(t2); };
   }, []);
 
   useEffect(() => {
-    if (stage === 1 && audioEnabled) {
+    if (audioEnabled) {
       narrationRef.current = narrate(
         wonderNarration(wonder.question, wonder.subtext),
         true
       );
     }
     return () => { narrationRef.current?.cancel(); };
-  }, [stage, wonder.question, wonder.subtext, audioEnabled]);
+  }, [wonder.question, wonder.subtext, audioEnabled]);
 
   const handleDiscover = useCallback(() => {
     narrationRef.current?.cancel();
@@ -92,29 +82,28 @@ export default function WonderPhase({ onComplete, audioEnabled }) {
   return (
     <div className="wonder-phase">
       <div className="wonder-particles">
-        {particles.map(p => (
+        {STATIC_PARTICLES.map(p => (
           <span key={p.id} className="wonder-particle" style={{
             left: `${p.x}%`, top: `${p.y}%`,
-            animationDelay: `${p.delay}s`, animationDuration: `${p.duration}s`,
             fontSize: `${p.size}rem`,
           }}>{p.emoji}</span>
         ))}
       </div>
       <div className="wonder-content">
-        <div className={`wonder-qmark ${stage >= 1 ? 'revealed' : ''}`}>
+        <div className="wonder-qmark revealed">
           <span className="wonder-qmark-icon">?</span>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, opacity: stage >= 1 ? 1 : 0, transition: 'opacity 0.5s ease' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <div className="mascot">🦉</div>
           <div className="speech-bubble" style={{ color: '#0f172a' }}>Hmm... I wonder... 🤔</div>
         </div>
-        <div className={`wonder-question-card ${stage >= 1 ? 'visible' : ''}`}>
+        <div className="wonder-question-card visible">
           <div className="wonder-emoji">{wonder.emoji}</div>
           <h2 className="wonder-question-text">{wonder.question}</h2>
           <p className="wonder-subtext">{wonder.subtext}</p>
         </div>
         <button
-          className={`btn btn-wonder ${stage >= 2 ? 'visible' : ''}`}
+          className="btn btn-wonder visible"
           onClick={handleDiscover}
           id="discover-btn"
         >
